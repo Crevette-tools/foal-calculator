@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horse Reality — Foal Age Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #EDF4EC;
+      --parchment: #DDE9DA;
+      --leather: #8B6340;
+      --saddle: #2D5C35;
+      --dark: #1C1610;
+      --ink: #1E3320;
+      --muted: #3A5C42;
+      --sage: #2D5C35;
+      --border: rgba(61,107,71,0.18);
+      --surface: #EEF5EC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--dark);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 28px 24px 36px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+    }
+
+    .tool-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .tool-title em { color: var(--saddle); font-style: italic; }
+
+    .tool-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .field-group { margin-bottom: 18px; }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+      font-style: italic;
+    }
+
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input:focus {
+      border-color: var(--leather);
+      box-shadow: 0 0 0 3px rgba(139,99,64,0.12);
+    }
+
+    .age-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .age-field { position: relative; }
+
+    .age-unit {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    input[type="number"] { padding-right: 56px; }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--border);
+      margin: 22px 0;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--leather);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(139,99,64,0.25);
+    }
+    .calc-btn:hover { background: #7a5535; box-shadow: 0 4px 16px rgba(139,99,64,0.35); }
+    .calc-btn:active { transform: scale(0.98); }
+
+    /* RESULT */
+    .result-box {
+      margin-top: 22px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 18px;
+      display: none;
+    }
+    .result-box.visible { display: block; }
+
+    .result-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .result-date {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .result-time {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--saddle);
+      margin-bottom: 16px;
+    }
+
+    .countdown-box {
+      background: var(--parchment);
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cd-icon { font-size: 24px; }
+    .cd-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .cd-value { font-size: 15px; font-weight: 500; color: var(--ink); margin-top: 2px; }
+
+    .breakdown {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 0.5px solid var(--border);
+    }
+    .bd-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .bd-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 0.5px solid var(--border);
+      gap: 12px;
+    }
+    .bd-row:last-child { border-bottom: none; }
+    .bd-label { color: var(--muted); flex-shrink: 0; }
+    .bd-val { font-weight: 500; color: var(--ink); text-align: right; }
+
+    /* MESSAGES */
+    .msg-box {
+      margin-top: 18px;
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 12px;
+      line-height: 1.6;
+      display: none;
+    }
+    .msg-box.visible { display: block; }
+    .msg-box.error { background: #FDEAE4; border: 1px solid rgba(184,92,56,.2); color: #A32D2D; }
+    .msg-box.warning { background: #FEF3E2; border: 1px solid rgba(196,146,74,.3); color: #7A4F00; }
+    .msg-box.success { background: #EEF4EE; border: 1px solid rgba(90,125,94,.2); color: var(--sage); }
+
+    /* INFO STRIP */
+    .info-strip {
+      margin-top: 22px;
+      background: var(--parchment);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .info-strip-title {
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 3px 0;
+      color: var(--muted);
+    }
+    .info-val { color: var(--ink); font-weight: 500; }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 11px;
+      color: rgba(237,227,208,0.4);
+    }
+    .footer a { color: rgba(196,146,74,0.7); text-decoration: none; }
+    .footer a:hover { color: #C4924A; }
+
+    @media (max-width: 400px) {
+      .card { padding: 22px 16px 28px; }
+      .tool-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div>
+  <div class="card">
+    <div class="tool-title">Foal <em>Age</em> Calculator</div>
+    <div class="tool-sub">Enter your foal's details to find the exact date and time they'll turn 3 years old (adult) in Horse Reality.</div>
+
+    <div class="field-group">
+      <label class="field-label" for="birthdate">Foal birth date</label>
+      <input type="date" id="birthdate">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Foal's current in-game age</label>
+      <div class="age-row">
+        <div class="age-field">
+          <input type="number" id="age-years" min="0" max="29" placeholder="0">
+          <span class="age-unit">years</span>
+        </div>
+        <div class="age-field">
+          <input type="number" id="age-months" min="0" max="11" placeholder="0">
+          <span class="age-unit">months</span>
+        </div>
+      </div>
+      <div class="field-note">e.g. if the game shows "1 year, 3 months" enter 1 and 3</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="now-dt">Today's date and time (real life)</label>
+      <input type="datetime-local" id="now-dt">
+    </div>
+
+    <hr class="divider">
+
+    <button class="calc-btn" onclick="calculate()">
+      🐴 Calculate adulthood date
+    </button>
+
+    <div class="result-box" id="result-box">
+      <div class="result-label">Your foal will turn into an adult (3 years old) on</div>
+      <div class="result-date" id="result-date">—</div>
+      <div class="result-time" id="result-time">—</div>
+      <div class="countdown-box">
+        <div class="cd-icon">⏳</div>
+        <div>
+          <div class="cd-label">Time remaining</div>
+          <div class="cd-value" id="result-hours">—</div>
+        </div>
+      </div>
+      <div class="breakdown">
+        <div class="bd-title">Calculation breakdown</div>
+        <div class="bd-row">
+          <span class="bd-label">Birth date</span>
+          <span class="bd-val" id="bd-birth">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Adult date (birth + 48 real days)</span>
+          <span class="bd-val" id="bd-adult-from-birth">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">In-game age entered</span>
+          <span class="bd-val" id="bd-cur-age">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Real time elapsed since birth</span>
+          <span class="bd-val" id="bd-elapsed">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="bd-label">Real time remaining</span>
+          <span class="bd-val" id="bd-remaining">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg-box" id="msg-box"></div>
+
+    <div class="info-strip">
+      <div class="info-strip-title">Horse Reality — time reference</div>
+      <div class="info-row"><span>1 in-game month</span><span class="info-val">32 real hours</span></div>
+      <div class="info-row"><span>1 in-game year (12 months)</span><span class="info-val">16 real days</span></div>
+      <div class="info-row"><span>Weaning (6 in-game months)</span><span class="info-val">8 real days from birth</span></div>
+      <div class="info-row"><span>Adulthood (3 in-game years)</span><span class="info-val">48 real days from birth</span></div>
+      <div class="info-row"><span>Pregnancy</span><span class="info-val">13.5 – 17 real days</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made by <a href="https://v2.horsereality.com/user/464727" target="_blank">Crevette</a> for Horse Reality breeders &nbsp;·&nbsp;
+    <a href="https://horsereality.com" target="_blank">horsereality.com</a>
+  </div>
+</div>
+
+<script>
+  // Pre-fill today's datetime on load
+  (function () {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const local = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    document.getElementById('now-dt').value = local;
+  })();
+
+  function showMsg(text, type) {
+    const el = document.getElementById('msg-box');
+    el.textContent = text;
+    el.className = `msg-box visible ${type}`;
+  }
+
+  function clearMsg() {
+    document.getElementById('msg-box').className = 'msg-box';
+  }
+
+  function formatDate(d) {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'];
+    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function formatTime(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function formatDuration(ms) {
+    if (ms <= 0) return 'Already reached';
+    const totalMins = Math.floor(ms / 60000);
+    const totalHours = Math.floor(totalMins / 60);
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+    const mins = totalMins % 60;
+    let parts = [];
+    if (days > 0) parts.push(`${days} day${days !== 1 ? 's' : ''}`);
+    if (hours > 0) parts.push(`${hours} hour${hours !== 1 ? 's' : ''}`);
+    if (mins > 0 && days === 0) parts.push(`${mins} minute${mins !== 1 ? 's' : ''}`);
+    const totalHoursRounded = Math.round(ms / 3600000);
+    return `${parts.join(', ')} (${totalHoursRounded} hours)`;
+  }
+
+  function calculate() {
+    clearMsg();
+    document.getElementById('result-box').classList.remove('visible');
+
+    const birthdateVal = document.getElementById('birthdate').value;
+    const nowVal = document.getElementById('now-dt').value;
+    const ageYears = parseInt(document.getElementById('age-years').value) || 0;
+    const ageMonths = parseInt(document.getElementById('age-months').value) || 0;
+
+    // Validation
+    if (!birthdateVal) return showMsg('Please enter the foal\'s birth date.', 'error');
+    if (!nowVal) return showMsg('Please enter today\'s date and time.', 'error');
+    if (ageMonths < 0 || ageMonths > 11) return showMsg('Months must be between 0 and 11.', 'error');
+    if (ageYears >= 3) return showMsg('✓ This horse is already 3 years old — they are an adult!', 'success');
+
+    const birthDate = new Date(birthdateVal + 'T00:00:00');
+    const nowDate = new Date(nowVal);
+
+    if (isNaN(birthDate.getTime())) return showMsg('Invalid birth date — please check the format.', 'error');
+    if (isNaN(nowDate.getTime())) return showMsg('Invalid current date/time — please check the format.', 'error');
+    if (birthDate > nowDate) return showMsg('Birth date cannot be in the future.', 'error');
+
+    // Core calculation
+    // 1 in-game month = 32 real hours
+    // Adulthood = 3 in-game years = 36 months = 36 × 32 = 1152 real hours = 48 real days
+    const MS_PER_INGAME_MONTH = 32 * 60 * 60 * 1000;
+    const ADULTHOOD_MS = 36 * MS_PER_INGAME_MONTH; // 48 real days
+
+    const adulthoodDate = new Date(birthDate.getTime() + ADULTHOOD_MS);
+    const msRemaining = adulthoodDate.getTime() - nowDate.getTime();
+
+    // Cross-check entered age with calculated age from birth date
+    const msElapsed = nowDate.getTime() - birthDate.getTime();
+    const ingameMonthsElapsed = msElapsed / MS_PER_INGAME_MONTH;
+    const ingameYearsCalc = Math.floor(ingameMonthsElapsed / 12);
+    const ingameMonthsCalc = Math.floor(ingameMonthsElapsed % 12);
+
+    // Populate result
+    document.getElementById('result-date').textContent = formatDate(adulthoodDate);
+    document.getElementById('result-time').textContent =
+      `at ${formatTime(adulthoodDate)}` + (msRemaining <= 0 ? ' — already reached!' : '');
+    document.getElementById('result-hours').textContent =
+      msRemaining > 0 ? formatDuration(msRemaining) : 'This foal is already an adult.';
+
+    // Breakdown
+    document.getElementById('bd-birth').textContent = formatDate(birthDate);
+    document.getElementById('bd-adult-from-birth').textContent =
+      `${formatDate(adulthoodDate)} at ${formatTime(adulthoodDate)}`;
+    document.getElementById('bd-cur-age').textContent =
+      `${ageYears}y ${ageMonths}m (entered) · ${ingameYearsCalc}y ${ingameMonthsCalc}m (calculated from birth date)`;
+    const elapsedH = Math.round(msElapsed / 3600000);
+    document.getElementById('bd-elapsed').textContent =
+      `${Math.floor(elapsedH / 24)} days, ${elapsedH % 24} hours`;
+    if (msRemaining > 0) {
+      const remH = Math.round(msRemaining / 3600000);
+      document.getElementById('bd-remaining').textContent =
+        `${Math.floor(remH / 24)} days, ${remH % 24} hours`;
+    } else {
+      document.getElementById('bd-remaining').textContent = 'Already adult';
+    }
+
+    document.getElementById('result-box').classList.add('visible');
+
+    // Age mismatch warning (manual aging detection)
+    const enteredMonths = ageYears * 12 + ageMonths;
+    const diff = Math.abs(ingameMonthsElapsed - enteredMonths);
+    if (diff > 1.5) {
+      showMsg(
+        `⚠ Age mismatch detected: you entered ${ageYears}y ${ageMonths}m but the birth date suggests ${ingameYearsCalc}y ${ingameMonthsCalc}m. This horse may have been manually aged by a previous owner. The adulthood date above is calculated from the birth date — if the horse was manually aged in-game, check the actual in-game adult date directly.`,
+        'warning'
+      );
+    }
+  }
+</script>
+
+</body>
+</html>
